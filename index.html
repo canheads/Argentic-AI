@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Argentic AI">
+<meta name="theme-color" content="#2a2420">
+<title>Argentic AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Courier+Prime:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#2a2420;font-family:'Courier Prime',monospace;color:#d4c9b0;min-height:100vh;min-height:100dvh;overscroll-behavior:none;}
+.page{max-width:700px;margin:0 auto;padding:1.5rem;}
+
+.cam-top{background:linear-gradient(180deg,#f2efe8 0%,#e2dfd8 100%);border-radius:8px 8px 0 0;border-bottom:2px solid #c4c1ba;padding:.35rem 1rem;display:flex;align-items:center;gap:.7rem;}
+.brand{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.12em;color:#1a1815;line-height:1;flex-shrink:0;}
+.brand-sub{font-size:.24rem;letter-spacing:.18em;text-transform:uppercase;color:#9a9890;margin-top:.04rem;}
+.top-spacer{flex:1;}
+.vf-window{width:72px;height:38px;background:#0a0c10;border:2px solid #909088;border-radius:2px;position:relative;overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.95);flex-shrink:0;}
+.vfc{position:absolute;width:6px;height:6px;border-color:rgba(255,255,255,.2);border-style:solid;}
+.vfc.tl{top:2px;left:2px;border-width:1px 0 0 1px;}
+.vfc.tr{top:2px;right:2px;border-width:1px 1px 0 0;}
+.vfc.bl{bottom:2px;left:2px;border-width:0 0 1px 1px;}
+.vfc.br{bottom:2px;right:2px;border-width:0 1px 1px 0;}
+.vf-cross{position:absolute;inset:0;}
+.vf-cross::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:1px;height:12px;background:rgba(255,255,255,.1);}
+.vf-cross::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:1px;background:rgba(255,255,255,.1);}
+.vf-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65;display:none;}
+.vf-blur-canvas{position:absolute;inset:0;width:100%;height:100%;display:none;}
+.vf-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:.2rem;color:#1e1c18;text-transform:uppercase;letter-spacing:.1em;}
+.mode-line{display:flex;gap:0;border:1px solid #a0a09a;border-radius:2px;overflow:hidden;flex-shrink:0;}
+.mode-btn{background:transparent;border:none;color:#9a9890;font-family:'Courier Prime',monospace;font-size:9px;line-height:1;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;cursor:pointer;white-space:nowrap;}
+.mode-btn.on{background:#1a1815;color:#c8a96e;}
+.mode-btn:not(:last-child){border-right:1px solid #a0a09a;}
+.shutter-top{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#d8d5ce,#b0ada6);border:2px solid #909088;box-shadow:0 2px 4px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;appearance:none;transition:all .1s;flex-shrink:0;}
+.shutter-top:active{transform:scale(.88) translateY(1px);}
+.shutter-top:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+.shutter-dot{width:8px;height:8px;border-radius:50%;background:#c8a96e;pointer-events:none;}
+.flash-block{width:26px;height:18px;background:linear-gradient(180deg,#c8c5be,#a8a5a0);border:1px solid #909088;border-radius:2px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+.flash-lines{display:flex;gap:2px;}
+.fline{width:2px;background:#d8d5ce;border-radius:1px;}
+
+.cam-body{background:#7a6840;background-image:radial-gradient(circle at 1px 1px,rgba(0,0,0,.18) 1px,transparent 0);background-size:4px 4px;border-radius:0 0 8px 8px;border:2px solid #c4c1ba;border-top:none;display:flex;align-items:stretch;min-height:210px;}
+
+.cam-left{display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:.7rem .4rem .7rem .6rem;flex-shrink:0;width:68px;}
+.dial-group{display:flex;flex-direction:column;align-items:center;gap:.15rem;}
+.dial-engraved{font-size:.28rem;font-family:'Courier Prime',monospace;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.58);text-shadow:0 1px 1px rgba(0,0,0,.6);text-align:center;}
+.dial-row{display:flex;align-items:center;gap:.22rem;}
+.dial-win{background:#141210;border:1.5px solid #2a2820;border-radius:3px;width:36px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 3px rgba(0,0,0,.7);overflow:hidden;}
+.dial-win-val{font-family:'Playfair Display',serif;font-size:.62rem;color:#c8a96e;line-height:1;transition:transform .18s,opacity .18s;white-space:nowrap;}
+.dial-win.locked{opacity:.45;}
+.dial-arrows-col{display:flex;flex-direction:column;gap:1px;}
+.da{font-size:.46rem;color:rgba(255,255,255,.3);cursor:pointer;line-height:1.1;user-select:none;padding:2px;}
+.da:hover{color:rgba(255,255,255,.65);}
+.da.disabled{pointer-events:none;opacity:.12;}
+
+.cam-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem 0 .6rem;gap:.4rem;}
+.lens-area{position:relative;display:flex;align-items:center;justify-content:center;}
+
+.fisheye-knob{position:absolute;left:-22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:0;z-index:10;}
+.fk-track{width:14px;height:56px;background:linear-gradient(180deg,#3a3530,#252018);border:1.5px solid #4a4540;border-radius:7px;position:relative;box-shadow:inset 0 1px 4px rgba(0,0,0,.6);cursor:pointer;overflow:hidden;}
+.fk-label-top{font-size:.22rem;color:rgba(255,255,255,.3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;text-align:center;}
+.fk-label-bot{font-size:.22rem;color:rgba(255,255,255,.3);letter-spacing:.08em;text-transform:uppercase;margin-top:2px;text-align:center;}
+.fk-notch-normal,.fk-notch-fisheye{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;height:14px;}
+.fk-notch-normal{top:4px;}
+.fk-notch-fisheye{bottom:4px;}
+.fk-tick{width:6px;height:1px;background:rgba(255,255,255,.2);border-radius:1px;}
+.fk-thumb{position:absolute;left:1px;right:1px;height:20px;background:linear-gradient(135deg,#d8d5ce,#a8a5a0);border:1px solid #c0bdb8;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);transition:top .2s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;justify-content:center;}
+.fk-thumb.normal{top:2px;}
+.fk-thumb.fisheye{top:calc(100% - 22px);}
+.fk-thumb-lines{display:flex;flex-direction:column;gap:2px;}
+.fk-thumb-line{width:6px;height:1px;background:rgba(80,70,60,.4);border-radius:1px;}
+.fisheye-badge{font-size:.26rem;color:rgba(255,180,60,.5);letter-spacing:.1em;text-transform:uppercase;font-family:'Courier Prime',monospace;text-align:center;height:.4rem;}
+
+.lens-wrap{position:relative;width:210px;height:210px;flex-shrink:0;cursor:pointer;}
+.lens-bezel{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,#e8e5e0 0%,#d0cdc8 25%,#b0ada8 55%,#c8c5c0 80%,#e0ddd8 100%);border:3px solid #989590;box-shadow:0 4px 18px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.35);}
+.focus-ring{position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#b8b5b0 0deg,#d8d5d0 5deg,#b8b5b0 10deg,#d8d5d0 15deg,#b8b5b0 20deg,#d8d5d0 25deg,#b8b5b0 30deg,#d8d5d0 35deg,#b8b5b0 40deg,#d8d5d0 45deg,#b8b5b0 50deg,#d8d5d0 55deg,#b8b5b0 60deg,#d8d5d0 65deg,#b8b5b0 70deg,#d8d5d0 75deg,#b8b5b0 80deg,#d8d5d0 85deg,#b8b5b0 90deg,#d8d5d0 95deg,#b8b5b0 100deg,#d8d5d0 105deg,#b8b5b0 110deg,#d8d5d0 115deg,#b8b5b0 120deg,#d8d5d0 125deg,#b8b5b0 130deg,#d8d5d0 135deg,#b8b5b0 140deg,#d8d5d0 145deg,#b8b5b0 150deg,#d8d5d0 155deg,#b8b5b0 160deg,#d8d5d0 165deg,#b8b5b0 170deg,#d8d5d0 175deg,#b8b5b0 180deg,#d8d5d0 185deg,#b8b5b0 190deg,#d8d5d0 195deg,#b8b5b0 200deg,#d8d5d0 205deg,#b8b5b0 210deg,#d8d5d0 215deg,#b8b5b0 220deg,#d8d5d0 225deg,#b8b5b0 230deg,#d8d5d0 235deg,#b8b5b0 240deg,#d8d5d0 245deg,#b8b5b0 250deg,#d8d5d0 255deg,#b8b5b0 260deg,#d8d5d0 265deg,#b8b5b0 270deg,#d8d5d0 275deg,#b8b5b0 280deg,#d8d5d0 285deg,#b8b5b0 290deg,#d8d5d0 295deg,#b8b5b0 300deg,#d8d5d0 305deg,#b8b5b0 310deg,#d8d5d0 315deg,#b8b5b0 320deg,#d8d5d0 325deg,#b8b5b0 330deg,#d8d5d0 335deg,#b8b5b0 340deg,#d8d5d0 345deg,#b8b5b0 350deg,#d8d5d0 355deg,#b8b5b0 360deg);border:1px solid #989590;transition:transform .45s cubic-bezier(.2,0,.2,1);}
+.lens-label-ring{position:absolute;inset:22px;border-radius:50%;background:#1a1815;border:1px solid #2a2820;}
+.lens-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.lens-barrel{position:absolute;inset:62px;border-radius:50%;background:linear-gradient(135deg,#484540,#282520);border:1.5px solid #585550;display:flex;align-items:center;justify-content:center;}
+.lens-glass{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#1e3c58 0%,#0a1828 45%,#040c16 100%);border:1px solid #1a2838;position:relative;overflow:hidden;}
+.lgs1{position:absolute;top:13px;left:15px;width:26px;height:14px;background:rgba(180,210,255,.1);border-radius:50%;transform:rotate(-28deg);}
+.lgs2{position:absolute;bottom:12px;right:12px;width:14px;height:8px;background:rgba(180,210,255,.05);border-radius:50%;}
+.lgs3{position:absolute;top:24px;left:28px;width:10px;height:6px;background:rgba(255,255,255,.07);border-radius:50%;}
+.focus-badge{font-size:.26rem;color:rgba(255,255,255,.28);letter-spacing:.1em;text-transform:uppercase;font-family:'Courier Prime',monospace;text-align:center;}
+
+.cam-right{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.4rem;padding:.7rem .6rem .7rem .3rem;flex-shrink:0;width:106px;}
+.exp-pod{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:.3rem .5rem;text-align:center;width:100%;}
+.exp-n{font-family:'Courier Prime',monospace;font-weight:700;font-size:1.4rem;color:#ff6b35;line-height:1;display:block;}
+.exp-l{font-size:.22rem;color:rgba(255,255,255,.2);letter-spacing:.14em;text-transform:uppercase;}
+.upload-slot{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.09);border-radius:3px;padding:.28rem .4rem;cursor:pointer;width:100%;}
+.usl{font-size:.24rem;color:rgba(255,255,255,.28);letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:.1rem;}
+.usv{font-size:.34rem;color:#6a6050;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;}
+.usv.ok{color:#c8a96e;}
+.crop-block{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);border-radius:3px;padding:.28rem .4rem;display:none;width:100%;}
+.crop-block.show{display:block;}
+.cbl{font-size:.22rem;color:#c8a96e;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:.15rem;}
+.slider-track{position:relative;height:14px;background:#0c0a08;border-radius:7px;cursor:pointer;user-select:none;}
+.slider-thumb{position:absolute;top:2px;width:calc(50% - 2px);height:10px;background:#e8e5e0;border-radius:5px;transition:left .2s;}
+.slider-labels{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 .3rem;pointer-events:none;}
+.sl-on{font-size:.22rem;color:#c8a96e;text-transform:uppercase;}
+.sl-off{font-size:.22rem;color:#2a2420;text-transform:uppercase;}
+.new-roll-wrap{display:none;width:100%;}
+.new-roll-wrap.show{display:block;}
+.new-roll-wrap button{width:100%;background:rgba(74,154,74,.1);border:1px solid #2a6a2a;border-radius:2px;color:#4a9a4a;font-family:'Courier Prime',monospace;font-size:.26rem;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .3rem;cursor:pointer;}
+
+.cam-log{background:#080604;border-top:1px solid #181410;padding:.22rem .8rem;display:flex;align-items:center;gap:.35rem;border-radius:0 0 6px 6px;}
+.log-dot{width:3px;height:3px;border-radius:50%;background:#3a5a2a;flex-shrink:0;}
+.log-msg{font-size:.3rem;color:#3a5a2a;letter-spacing:.04em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.log-msg.e{color:#8a4a2a;}
+.log-msg.w{color:#7a5020;}
+
+.div-gap{height:1.5rem;background:linear-gradient(180deg,#2a2420,#181410);}
+
+.darkroom{background:#0c0a08;border-radius:6px;padding:.8rem;box-shadow:inset 0 2px 8px rgba(0,0,0,.5);}
+.dr-hd{font-family:'Playfair Display',serif;font-style:italic;font-size:.85rem;color:#4a4030;margin-bottom:.7rem;display:flex;align-items:center;gap:.6rem;}
+.dr-hd::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#2a2520,transparent);}
+.dr-hd span{font-family:'Courier Prime',monospace;font-size:.3rem;color:#252018;letter-spacing:.18em;text-transform:uppercase;font-style:normal;}
+.roll-block{margin-bottom:1rem;}
+.roll-info{font-size:.3rem;color:#4a4030;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.35rem;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;}
+.rbadge{background:#0a0806;border:1px solid #1e1c18;border-radius:2px;padding:.04rem .2rem;font-size:.26rem;color:#2a2820;}
+.rbadge.dev{border-color:#5a3a08;color:#b08010;}
+.rbadge.rdy{border-color:#1a4a1a;color:#3a8a3a;}
+.rbadge.shooting{border-color:#1a3a5a;color:#3a7aaa;}
+.film-strip{background:#060402;border:1px solid #1a1510;border-radius:2px;overflow:hidden;}
+.perf-row{height:10px;background:#040302;display:flex;align-items:center;padding:0 4px;gap:0;border-bottom:1px solid #1a1510;}
+.perf-row.bot{border-bottom:none;border-top:1px solid #1a1510;}
+.perf{width:12px;height:6px;border:1px solid #141210;border-radius:1px;background:#080604;flex-shrink:0;margin-right:5px;}
+.frames-row{display:flex;padding:3px 4px;gap:3px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.frames-row::-webkit-scrollbar{display:none;}
+.frame-cell{flex-shrink:0;width:84px;}
+.frame-box{width:84px;height:63px;background:#040302;border:1px solid #1a1510;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;}
+.frame-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.dev-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.ptimer-sm{font-family:'Courier Prime',monospace;font-size:.52rem;color:#ff6b35;opacity:.55;}
+.dev-lbl-sm{font-size:.24rem;color:#1e1c18;letter-spacing:.1em;text-transform:uppercase;}
+.frame-n{font-size:.24rem;color:#1e1c18;letter-spacing:.08em;text-align:center;margin-top:2px;}
+.empty-dr{text-align:center;padding:2rem;color:#141210;font-size:.4rem;letter-spacing:.18em;text-transform:uppercase;}
+.flash-ov{position:fixed;inset:0;background:#fff;pointer-events:none;opacity:0;z-index:999;transition:opacity .05s;}
+.flash-ov.pop{opacity:.45;}
+#fi1,#fi2{display:none;}
+
+/* Install banner */
+.install-banner{display:none;background:#1a2a1a;border:1px solid #2a5a2a;border-radius:6px;padding:.6rem 1rem;margin-bottom:1rem;align-items:center;gap:.8rem;}
+.install-banner.show{display:flex;}
+.install-banner p{font-size:.38rem;color:#4a9a4a;letter-spacing:.08em;flex:1;}
+.install-banner button{background:#1a3a1a;border:1px solid #3a8a3a;border-radius:3px;color:#4a9a4a;font-family:'Courier Prime',monospace;font-size:.32rem;letter-spacing:.1em;text-transform:uppercase;padding:.22rem .5rem;cursor:pointer;white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<div class="flash-ov" id="flashEl"></div>
+<div class="page">
+
+<div class="install-banner" id="installBanner">
+  <p>Install Argentic AI on your device</p>
+  <button onclick="installApp()">Install</button>
+  <button onclick="document.getElementById('installBanner').classList.remove('show')" style="background:transparent;border:none;color:#4a9a4a;cursor:pointer;font-size:.8rem;">✕</button>
+</div>
+
+<div class="cam-top">
+  <div style="flex-shrink:0;">
+    <div class="brand">Argentic AI</div>
+    <div class="brand-sub">Film Laboratory · Paris</div>
+  </div>
+  <div class="top-spacer"></div>
+  <div class="vf-window">
+    <div class="vfc tl"></div><div class="vfc tr"></div>
+    <div class="vfc bl"></div><div class="vfc br"></div>
+    <div class="vf-cross"></div>
+    <div class="vf-empty" id="vfEmpty">VF</div>
+    <img class="vf-img" id="vfImg" alt="">
+    <canvas class="vf-blur-canvas" id="vfCanvas"></canvas>
+  </div>
+  <div class="top-spacer"></div>
+  <div class="mode-line">
+    <button class="mode-btn on" id="mDemo" onclick="setMode('demo')">demo</button>
+    <button class="mode-btn" id="mReal" onclick="setMode('real')">24h</button>
+  </div>
+  <button class="shutter-top" id="shutterBtn" onclick="shoot()"><div class="shutter-dot"></div></button>
+  <div class="flash-block">
+    <div class="flash-lines">
+      <div class="fline" style="height:10px"></div><div class="fline" style="height:6px"></div>
+      <div class="fline" style="height:10px"></div><div class="fline" style="height:6px"></div>
+      <div class="fline" style="height:10px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="cam-body">
+  <div class="cam-left">
+    <div class="dial-group">
+      <div class="dial-engraved">FILM</div>
+      <div class="dial-row">
+        <div class="dial-win" id="dw-film"><div class="dial-win-val" id="vFilm">KGold</div></div>
+        <div class="dial-arrows-col">
+          <div class="da" id="da-film-up" onclick="stepFilm(-1)">▴</div>
+          <div class="da" id="da-film-dn" onclick="stepFilm(1)">▾</div>
+        </div>
+      </div>
+    </div>
+    <div class="dial-group">
+      <div class="dial-engraved">ISO</div>
+      <div class="dial-row">
+        <div class="dial-win" id="dw-iso"><div class="dial-win-val" id="vISO">400</div></div>
+        <div class="dial-arrows-col">
+          <div class="da" id="da-iso-up" onclick="stepISO(-1)">▴</div>
+          <div class="da" id="da-iso-dn" onclick="stepISO(1)">▾</div>
+        </div>
+      </div>
+    </div>
+    <div class="dial-group">
+      <div class="dial-engraved">EXP</div>
+      <div class="dial-row">
+        <div class="dial-win" id="dw-exp"><div class="dial-win-val" id="vPoses">36</div></div>
+        <div class="dial-arrows-col">
+          <div class="da" id="da-exp-up" onclick="stepPoses(-1)">▴</div>
+          <div class="da" id="da-exp-dn" onclick="stepPoses(1)">▾</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cam-center">
+    <div class="lens-area">
+      <div class="fisheye-knob">
+        <div class="fk-label-top">norm</div>
+        <div class="fk-track" id="fkTrack" onclick="toggleFisheye()">
+          <div class="fk-notch-normal"><div class="fk-tick"></div></div>
+          <div class="fk-notch-fisheye"><div class="fk-tick"></div></div>
+          <div class="fk-thumb normal" id="fkThumb">
+            <div class="fk-thumb-lines">
+              <div class="fk-thumb-line"></div>
+              <div class="fk-thumb-line"></div>
+              <div class="fk-thumb-line"></div>
+            </div>
+          </div>
+        </div>
+        <div class="fk-label-bot">fish</div>
+      </div>
+      <div class="lens-wrap" id="lensWrap" onclick="rotateFocusRing()">
+        <div class="lens-bezel"></div>
+        <div class="focus-ring" id="focusRing"></div>
+        <div class="lens-label-ring"></div>
+        <svg class="lens-svg" viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg">
+          <path id="ta" d="M 31,105 A 74,74 0 0,1 179,105" fill="none"/>
+          <path id="ba" d="M 33,107 A 72,72 0 0,0 177,107" fill="none"/>
+          <text font-size="8.5" fill="rgba(220,215,200,0.5)" font-family="Courier Prime,monospace" letter-spacing="2.8" font-weight="700">
+            <textPath href="#ta" startOffset="5%">FOCUS FREE · f/9</textPath>
+          </text>
+          <text font-size="8" fill="rgba(220,215,200,0.4)" font-family="Courier Prime,monospace" letter-spacing="2.2">
+            <textPath href="#ba" startOffset="4%">OPTICS LENS · 35mm · 1978</textPath>
+          </text>
+        </svg>
+        <div class="lens-barrel">
+          <div class="lens-glass">
+            <div class="lgs1"></div><div class="lgs2"></div><div class="lgs3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="focus-badge" id="focusBadge">∞ — focus free</div>
+    <div class="fisheye-badge" id="fisheyeBadge"></div>
+  </div>
+
+  <div class="cam-right">
+    <div class="exp-pod">
+      <span class="exp-n" id="expNum">--</span>
+      <span class="exp-l">frames left</span>
+    </div>
+    <div class="upload-slot" onclick="document.getElementById('fi1').click()">
+      <span class="usl">Frame 1 — main</span>
+      <div class="usv" id="st1">load photo</div>
+    </div>
+    <div class="upload-slot" onclick="document.getElementById('fi2').click()">
+      <span class="usl">Frame 2 — overlay</span>
+      <div class="usv" id="st2">optional</div>
+    </div>
+    <div class="crop-block" id="cropBlock">
+      <span class="cbl">keep:</span>
+      <div class="slider-track" id="sliderTrack" onclick="toggleKeep()">
+        <div class="slider-thumb" id="sliderThumb" style="left:2px;"></div>
+        <div class="slider-labels">
+          <span class="sl-on" id="sk1">Fr.1</span>
+          <span class="sl-off" id="sk2">Fr.2</span>
+        </div>
+      </div>
+    </div>
+    <div class="new-roll-wrap" id="newRollWrap">
+      <button onclick="newRoll()">↺ new roll</button>
+    </div>
+  </div>
+</div>
+
+<div class="cam-log">
+  <div class="log-dot"></div>
+  <div class="log-msg" id="logMsg">System ready — set film, ISO, exp then load photo</div>
+</div>
+
+<div class="div-gap"></div>
+
+<div class="darkroom">
+  <div class="dr-hd">Darkroom <span>contact sheets</span></div>
+  <div id="galleryEl"><div class="empty-dr">No rolls yet</div></div>
+</div>
+
+</div>
+
+<input type="file" id="fi1" accept="image/*" capture="environment" onchange="handleUpload(1,this)">
+<input type="file" id="fi2" accept="image/*" onchange="handleUpload(2,this)">
+
+<script>
+// PWA install prompt
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+function installApp(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{
+    deferredPrompt=null;
+    document.getElementById('installBanner').classList.remove('show');
+  });
+}
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+// Register service worker
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+}
+
+let devMode='demo',img1=null,img2=null,img1El=null,img2El=null,keepPhoto=1;
+let rolls=[],currentRoll=null,focusAngle=0,focusStep=0,fisheyeActive=false;
+const FOCUS_STEPS=12;
+const focusLabels=['∞ — focus free','∞ 5m','3m','2m','1.5m','1.2m','1m','0.8m','0.6m','0.5m','0.4m','macro'];
+
+const films=['kodak_gold','kodak_trix','ilford_fp4','agfachrome','velvia','kodak_ektar','expired'];
+const filmShort={kodak_gold:'KGold',kodak_trix:'Tri-X',ilford_fp4:'FP4',agfachrome:'Agfa',velvia:'Velvia',kodak_ektar:'Ektar',expired:'Xpird'};
+const filmFull={kodak_gold:'Kodak Gold 200',kodak_trix:'Kodak Tri-X 400',ilford_fp4:'Ilford FP4 125',agfachrome:'Agfachrome CT18',velvia:'Fuji Velvia 50',kodak_ektar:'Kodak Ektar 100',expired:'Expired film'};
+const filmBW={kodak_trix:true,ilford_fp4:true};
+const isoList=['50','100','200','400','1600','3200'],isoKeys=['vlow','low','medium','high','vhigh','extreme'];
+const posesList=[1,24,36];
+let filmIdx=0,isoIdx=3,posesIdx=2,dialsLocked=false;
+
+function toggleFisheye(){
+  fisheyeActive=!fisheyeActive;
+  document.getElementById('fkThumb').className='fk-thumb '+(fisheyeActive?'fisheye':'normal');
+  document.getElementById('fisheyeBadge').textContent=fisheyeActive?'⊙ fisheye active':'';
+  log(fisheyeActive?'Fisheye — this exposure will be distorted':'Normal mode');
+}
+
+function applyFisheye(srcCanvas){
+  const W=srcCanvas.width,H=srcCanvas.height;
+  const dst=document.createElement('canvas');dst.width=W;dst.height=H;
+  const sCtx=srcCanvas.getContext('2d');
+  const dCtx=dst.getContext('2d');
+  const src=sCtx.getImageData(0,0,W,H);
+  const out=dCtx.createImageData(W,H);
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2,strength=1.4;
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const nx=(x-cx)/R,ny=(y-cy)/R,r=Math.sqrt(nx*nx+ny*ny);
+      const i=(y*W+x)*4;
+      if(r>1){out.data[i]=out.data[i+1]=out.data[i+2]=0;out.data[i+3]=255;continue;}
+      const rSrc=r*(1+strength*r*r);
+      if(rSrc>1){out.data[i]=out.data[i+1]=out.data[i+2]=0;out.data[i+3]=255;continue;}
+      const angle=Math.atan2(ny,nx);
+      const sx=Math.round(cx+rSrc*R*Math.cos(angle));
+      const sy2=Math.round(cy+rSrc*R*Math.sin(angle));
+      const si=Math.max(0,Math.min(H-1,sy2))*W*4+Math.max(0,Math.min(W-1,sx))*4;
+      out.data[i]=src.data[si];out.data[i+1]=src.data[si+1];out.data[i+2]=src.data[si+2];out.data[i+3]=255;
+    }
+  }
+  dCtx.putImageData(out,0,0);
+  const vig=dCtx.createRadialGradient(cx,cy,R*.7,cx,cy,R);
+  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.85)');
+  dCtx.fillStyle=vig;dCtx.fillRect(0,0,W,H);
+  return dst;
+}
+
+function setDialsLocked(on){
+  dialsLocked=on;
+  ['film','iso','exp'].forEach(d=>{
+    document.getElementById('dw-'+d).classList.toggle('locked',on);
+    document.getElementById('da-'+d+'-up').classList.toggle('disabled',on);
+    document.getElementById('da-'+d+'-dn').classList.toggle('disabled',on);
+  });
+}
+function stepFilm(d){if(dialsLocked)return;filmIdx=(filmIdx+d+films.length)%films.length;animDial('vFilm',filmShort[films[filmIdx]]);}
+function stepISO(d){if(dialsLocked)return;isoIdx=(isoIdx+d+isoList.length)%isoList.length;animDial('vISO',isoList[isoIdx]);}
+function stepPoses(d){if(dialsLocked)return;posesIdx=(posesIdx+d+posesList.length)%posesList.length;animDial('vPoses',String(posesList[posesIdx]));}
+function animDial(id,val){const el=document.getElementById(id);el.style.transform='translateY(-5px)';el.style.opacity='0';setTimeout(()=>{el.textContent=val;el.style.transform='translateY(0)';el.style.opacity='1';},150);}
+function getFocusPos(){return focusStep/(FOCUS_STEPS-1);}
+
+function updateVFBlur(){
+  const vfImg=document.getElementById('vfImg');
+  if(!vfImg.src||vfImg.naturalWidth===0)return;
+  const fp=getFocusPos(),canvas=document.getElementById('vfCanvas');
+  if(fp<0.05){canvas.style.display='none';vfImg.style.display='block';return;}
+  vfImg.style.display='none';canvas.style.display='block';
+  const ctx=canvas.getContext('2d');canvas.width=72;canvas.height=38;
+  ctx.filter='blur('+Math.round(fp*7)+'px)';ctx.drawImage(vfImg,0,0,72,38);ctx.filter='none';
+  const orig=document.createElement('canvas');orig.width=72;orig.height=38;
+  orig.getContext('2d').drawImage(vfImg,0,0,72,38);
+  const sharpR=Math.round((1-fp)*26)+4;
+  ctx.save();ctx.beginPath();ctx.arc(36,19,sharpR,0,Math.PI*2);ctx.clip();ctx.clearRect(0,0,72,38);ctx.drawImage(orig,0,0);ctx.restore();
+}
+
+function rotateFocusRing(){
+  focusStep=(focusStep+1)%FOCUS_STEPS;focusAngle+=30;
+  document.getElementById('focusRing').style.transform='rotate('+focusAngle+'deg)';
+  document.getElementById('focusBadge').textContent=focusLabels[focusStep];
+  updateVFBlur();
+}
+
+function setMode(m){devMode=m;document.getElementById('mDemo').classList.toggle('on',m==='demo');document.getElementById('mReal').classList.toggle('on',m==='real');log('Mode: '+(m==='demo'?'demo 60s':'real 24h'));}
+function log(msg,t=''){const el=document.getElementById('logMsg');el.className='log-msg'+(t?' '+t:'');el.textContent=msg;}
+function updateCounter(){
+  if(!currentRoll||currentRoll.photos.length===0){document.getElementById('expNum').textContent='--';return;}
+  document.getElementById('expNum').textContent=String(currentRoll.poses-currentRoll.photos.length).padStart(2,'0');
+}
+
+function initRoll(){
+  const film=films[filmIdx],iso=isoKeys[isoIdx],poses=posesList[posesIdx];
+  currentRoll={id:Date.now(),poses,film,iso,photos:[],readyAt:null,status:'shooting'};
+  rolls.unshift(currentRoll);ensureRollGroup(currentRoll);setDialsLocked(true);
+  log('Roll — '+filmFull[film]+' ISO '+isoList[isoIdx]+' / '+poses+' exp.');
+  document.getElementById('newRollWrap').classList.remove('show');
+}
+
+function newRoll(){
+  currentRoll=null;resetSlots();
+  filmIdx=0;isoIdx=3;posesIdx=2;fisheyeActive=false;
+  document.getElementById('fkThumb').className='fk-thumb normal';
+  document.getElementById('fisheyeBadge').textContent='';
+  document.getElementById('vFilm').textContent=filmShort[films[filmIdx]];
+  document.getElementById('vISO').textContent=isoList[isoIdx];
+  document.getElementById('vPoses').textContent=String(posesList[posesIdx]);
+  setDialsLocked(false);document.getElementById('newRollWrap').classList.remove('show');
+  updateCounter();log('New roll — set film, ISO, exp then load photo');
+}
+
+function resetSlots(){
+  img1=null;img2=null;img1El=null;img2El=null;keepPhoto=1;
+  const s1=document.getElementById('st1');s1.textContent='load photo';s1.className='usv';
+  const s2=document.getElementById('st2');s2.textContent='optional';s2.className='usv';
+  document.getElementById('cropBlock').classList.remove('show');
+  document.getElementById('fi1').value='';document.getElementById('fi2').value='';
+  document.getElementById('vfImg').style.display='none';
+  document.getElementById('vfCanvas').style.display='none';
+  document.getElementById('vfEmpty').style.display='flex';
+}
+
+function handleUpload(n,input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const im=new Image();
+    im.onload=()=>{
+      if(n===1){img1=e.target.result;img1El=im;}else{img2=e.target.result;img2El=im;}
+      const short=file.name.length>13?file.name.substring(0,13)+'…':file.name;
+      const sv=document.getElementById('st'+n);sv.textContent=short;sv.className='usv ok';
+      if(n===1){
+        const vi=document.getElementById('vfImg');vi.src=e.target.result;
+        vi.onload=()=>{document.getElementById('vfEmpty').style.display='none';updateVFBlur();focusAngle+=20;document.getElementById('focusRing').style.transform='rotate('+focusAngle+'deg)';};
+      }
+      log('Frame '+n+' loaded — dials still free');checkCrop();
+    };
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function checkCrop(){
+  if(!img1El||!img2El){document.getElementById('cropBlock').classList.remove('show');return;}
+  const r1=img1El.naturalWidth/img1El.naturalHeight,r2=img2El.naturalWidth/img2El.naturalHeight;
+  document.getElementById('cropBlock').classList.toggle('show',Math.abs(r1-r2)>.05);
+}
+function toggleKeep(){
+  keepPhoto=keepPhoto===1?2:1;
+  const tw=document.getElementById('sliderTrack').offsetWidth;
+  document.getElementById('sliderThumb').style.left=keepPhoto===1?'2px':(tw/2-1)+'px';
+  document.getElementById('sk1').className=keepPhoto===1?'sl-on':'sl-off';
+  document.getElementById('sk2').className=keepPhoto===2?'sl-on':'sl-off';
+}
+
+function shoot(){
+  if(!img1){log('No photo loaded — load frame 1 first','e');return;}
+  if(!currentRoll)initRoll();
+  if(currentRoll.photos.length>=currentRoll.poses){log('Roll full','e');return;}
+  const poseNum=currentRoll.photos.length+1,isLast=poseNum===currentRoll.poses;
+  const fl=document.getElementById('flashEl');fl.classList.add('pop');setTimeout(()=>fl.classList.remove('pop'),80);
+  focusAngle+=28;document.getElementById('focusRing').style.transform='rotate('+focusAngle+'deg)';
+  if(isLast)currentRoll.readyAt=Date.now()+(devMode==='demo'?60000:86400000);
+  const photo={id:Date.now(),poseNum,imageData:img1,image2Data:img2||null,keepPhoto,focusPos:getFocusPos(),fisheye:fisheyeActive,status:'pending'};
+  currentRoll.photos.push(photo);updateCounter();
+  const badge=document.getElementById('badge_'+currentRoll.id);
+  if(badge&&!isLast){badge.textContent=poseNum+'/'+currentRoll.poses;badge.className='rbadge shooting';}
+  log('Exposure '+poseNum+'/'+currentRoll.poses+(fisheyeActive?' — ⊙ fisheye':''));
+  addPendingCard(photo,currentRoll);resetSlots();
+  if(isLast){
+    currentRoll.status='developing';if(badge)badge.className='rbadge dev';
+    log('Roll sealed — developing…','w');
+    document.getElementById('newRollWrap').classList.add('show');
+    startRollTimer(currentRoll);
+  }
+  document.getElementById('shutterBtn').disabled=true;
+  setTimeout(()=>{document.getElementById('shutterBtn').disabled=false;},700);
+}
+
+function ensureRollGroup(roll){
+  if(document.getElementById('fs_'+roll.id))return;
+  const el=document.getElementById('galleryEl');
+  const empty=el.querySelector('.empty-dr');if(empty)empty.remove();
+  const blk=document.createElement('div');blk.className='roll-block';blk.id='rb_'+roll.id;
+  blk.innerHTML=`<div class="roll-info">${filmFull[roll.film]} · ISO ${isoList[isoKeys.indexOf(roll.iso)]} · ${roll.poses} exp <span class="rbadge shooting" id="badge_${roll.id}">0/${roll.poses}</span></div><div class="film-strip" id="fs_${roll.id}"><div class="perf-row" id="pt_${roll.id}"></div><div class="frames-row" id="fr_${roll.id}"></div><div class="perf-row bot" id="pb_${roll.id}"></div></div>`;
+  el.insertBefore(blk,el.firstChild);
+}
+
+function syncPerfs(roll){
+  const n=Math.max(roll.photos.length,1);
+  ['pt_','pb_'].forEach(prefix=>{
+    const row=document.getElementById(prefix+roll.id);if(!row)return;
+    row.innerHTML='';for(let i=0;i<n+3;i++){const p=document.createElement('div');p.className='perf';row.appendChild(p);}
+  });
+}
+
+function addPendingCard(photo,roll){
+  ensureRollGroup(roll);syncPerfs(roll);
+  const grid=document.getElementById('fr_'+roll.id);if(!grid)return;
+  const cell=document.createElement('div');cell.className='frame-cell';cell.id='fc_'+photo.id;
+  const box=document.createElement('div');box.className='frame-box';box.id='fb_'+photo.id;
+  const ds=document.createElement('div');ds.className='dev-state';
+  const pt=document.createElement('div');pt.className='ptimer-sm';pt.id='pt2_'+photo.id;pt.textContent='—';
+  const dl=document.createElement('div');dl.className='dev-lbl-sm';dl.textContent=photo.fisheye?'fish':'shot';
+  ds.appendChild(pt);ds.appendChild(dl);box.appendChild(ds);
+  const fn=document.createElement('div');fn.className='frame-n';fn.textContent='#'+photo.poseNum+(photo.fisheye?' ⊙':'');
+  cell.appendChild(box);cell.appendChild(fn);grid.appendChild(cell);
+  const negCanvas=document.createElement('canvas');negCanvas.width=252;negCanvas.height=189;
+  const mi=new Image();
+  mi.onload=()=>{
+    const fin=ov=>{
+      applyFilters(negCanvas,mi,ov,roll.film,roll.iso,true,photo.focusPos,photo.fisheye);
+      negCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;';
+      box.innerHTML='';box.appendChild(negCanvas);photo._mi=mi;photo._ov=ov;
+      const ol=document.createElement('div');
+      ol.style.cssText='position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:.2rem;color:rgba(255,180,80,.2);letter-spacing:.08em;text-transform:uppercase;font-family:Courier Prime,monospace;pointer-events:none;';
+      ol.textContent='neg'+(photo.fisheye?' ⊙':'');box.appendChild(ol);
+    };
+    if(photo.image2Data){const ov=new Image();ov.onload=()=>fin(ov);ov.src=photo.image2Data;}else fin(null);
+  };
+  mi.src=photo.imageData;
+}
+
+function startRollTimer(roll){
+  const badge=document.getElementById('badge_'+roll.id);
+  if(badge){badge.textContent='developing';badge.className='rbadge dev';}
+  function fmt(ms){if(ms<=0)return'0s';const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000);return(m>0?m+'m ':'')+s+'s';}
+  function tick(){
+    const rem=roll.readyAt-Date.now(),display=fmt(rem);
+    const b=document.getElementById('badge_'+roll.id);
+    if(b&&roll.status==='developing')b.textContent=display;
+    roll.photos.forEach(p=>{const el=document.getElementById('pt2_'+p.id);if(el)el.textContent=display;});
+    if(rem<=0){
+      roll.status='ready';roll.photos.forEach(p=>{p.status='ready';});
+      if(b){b.textContent='ready';b.className='rbadge rdy';}
+      roll.photos.forEach(p=>revealPhoto(p,roll));
+      log('Roll developed — '+roll.photos.length+' prints ready');
+    }else setTimeout(tick,1000);
+  }
+  tick();
+}
+
+function revealPhoto(photo,roll){
+  const box=document.getElementById('fb_'+photo.id);if(!box||!photo._mi)return;
+  const posCanvas=document.createElement('canvas');posCanvas.width=252;posCanvas.height=189;
+  applyFilters(posCanvas,photo._mi,photo._ov||null,roll.film,roll.iso,false,photo.focusPos,photo.fisheye);
+  posCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;cursor:pointer;';
+  box.appendChild(posCanvas);let alpha=0;
+  function fade(){alpha+=0.018;posCanvas.style.opacity=Math.min(alpha,1);if(alpha<1)requestAnimationFrame(fade);else posCanvas.onclick=()=>openPrint(posCanvas,photo.poseNum,roll.film);}
+  requestAnimationFrame(fade);
+}
+
+function drawCropped(ctx,img,W,H){
+  const sr=img.naturalWidth/img.naturalHeight,dr=W/H;let sx,sy,sw,sh;
+  if(sr>dr){sh=img.naturalHeight;sw=sh*dr;sx=(img.naturalWidth-sw)/2;sy=0;}else{sw=img.naturalWidth;sh=sw/dr;sx=0;sy=(img.naturalHeight-sh)/2;}
+  ctx.drawImage(img,sx,sy,sw,sh,0,0,W,H);
+}
+function applyEdgeBlur(ctx,W,H,amount){
+  if(amount<=0.05)return;
+  const orig=document.createElement('canvas');orig.width=W;orig.height=H;orig.getContext('2d').drawImage(ctx.canvas,0,0);
+  const blurred=document.createElement('canvas');blurred.width=W;blurred.height=H;
+  const bc=blurred.getContext('2d');bc.filter='blur('+Math.round(amount*10)+'px)';bc.drawImage(ctx.canvas,0,0);bc.filter='none';
+  ctx.clearRect(0,0,W,H);ctx.drawImage(blurred,0,0);
+  const sharpR=Math.round((1-amount)*Math.min(W,H)*.38)+8;
+  ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,sharpR,0,Math.PI*2);ctx.clip();ctx.clearRect(0,0,W,H);ctx.drawImage(orig,0,0);ctx.restore();
+}
+function applyEmulsion(rgb,film){
+  let[r,g,b]=rgb;
+  switch(film){
+    case 'kodak_gold':r=Math.min(255,r*1.08+14);g=Math.min(255,g*1.04+6);b=b*.84;break;
+    case 'kodak_trix':{const l=0.299*r+0.587*g+0.114*b;const c=Math.min(255,Math.pow(l/255,.75)*255*1.2-10);r=g=b=Math.max(0,Math.min(255,c));break;}
+    case 'ilford_fp4':{const l=0.299*r+0.587*g+0.114*b;r=g=b=Math.min(255,l*1.05+4);break;}
+    case 'agfachrome':r=Math.min(255,r*1.18+18);g=Math.min(255,g*.92+4);b=b*.72;break;
+    case 'velvia':{const avg=(r+g+b)/3;r=Math.max(0,Math.min(255,avg+(r-avg)*1.6+8));g=Math.max(0,Math.min(255,avg+(g-avg)*1.5-4));b=Math.max(0,Math.min(255,avg+(b-avg)*1.55+10));break;}
+    case 'kodak_ektar':r=Math.min(255,r*1.06+8);g=Math.min(255,g*1.02+2);b=b*.93;break;
+    case 'expired':r=Math.min(255,r*1.06+32);g=Math.min(255,g*.92+10);b=b*.72;break;
+  }
+  return[r,g,b];
+}
+function applyFilters(canvas,m,ov,film,iso,negative,fp,fisheye){
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);drawCropped(ctx,m,W,H);
+  if(ov){
+    const off=document.createElement('canvas');off.width=W;off.height=H;
+    const oc=off.getContext('2d');drawCropped(oc,ov,W,H);
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.72;ctx.drawImage(off,0,0);ctx.restore();
+    ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.28;ctx.drawImage(off,0,0);ctx.restore();
+  }
+  if(!negative&&fp>0.05)applyEdgeBlur(ctx,W,H,fp);
+  if(!negative&&fisheye){const d=applyFisheye(canvas);ctx.clearRect(0,0,W,H);ctx.drawImage(d,0,0);}
+  const isoIdx2=isoKeys.indexOf(iso);
+  const gaMap=[3,6,14,28,55,90];
+  const ga=gaMap[Math.max(0,Math.min(isoIdx2,gaMap.length-1))];
+  const id=ctx.getImageData(0,0,W,H),d=id.data;
+  for(let i=0;i<d.length;i+=4){
+    if(negative){
+      let r=255-d[i],g=255-d[i+1],b=255-d[i+2];
+      if(filmBW[film]){const l=(r+g+b)/3;r=g=b=Math.min(255,l);}
+      else{r=Math.min(255,r*.65+90);g=Math.min(255,g*.55+28);b=Math.min(255,b*.45+8);}
+      d[i]=r;d[i+1]=g;d[i+2]=b;
+    }else{
+      const[r,g,b]=applyEmulsion([d[i],d[i+1],d[i+2]],film);
+      const gn=(Math.random()-.5)*ga;
+      d[i]=Math.max(0,Math.min(255,r+gn));d[i+1]=Math.max(0,Math.min(255,g+gn*.9));d[i+2]=Math.max(0,Math.min(255,b+gn*.8));
+    }
+  }
+  ctx.putImageData(id,0,0);
+  if(!negative){
+    const vig=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.85);
+    vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.6)');
+    ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+    const leakProb=film==='expired'?.9:film==='agfachrome'?.35:.18;
+    if(Math.random()<leakProb){
+      const side=Math.random()<.5,lx=side?0:W,ly=Math.random()*H;
+      const lk=ctx.createRadialGradient(lx,ly,0,lx,ly,H*.42);
+      lk.addColorStop(0,film==='agfachrome'?'rgba(255,120,10,.25)':'rgba(255,100,20,.18)');
+      lk.addColorStop(1,'rgba(255,50,0,0)');
+      ctx.fillStyle=lk;ctx.fillRect(0,0,W,H);
+    }
+  }
+}
+function openPrint(canvas,poseNum,film){
+  try{
+    const url=canvas.toDataURL('image/jpeg',.93);
+    const w=window.open('','_blank');if(!w){log('Allow popups to export','w');return;}
+    w.document.write('<!DOCTYPE html><html><head><title>'+(filmFull[film]||film)+' #'+poseNum+'</title><style>body{margin:0;background:#0c0a08;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:monospace;color:#7a6a50;}img{max-width:100%;max-height:90vh;}p{font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:1rem;}a{color:#c8a96e;border-bottom:1px solid;text-decoration:none;}</style></head><body><img src="'+url+'"><p>'+(filmFull[film]||film).toUpperCase()+' / #'+poseNum+'&nbsp;·&nbsp;<a href="'+url+'" download="argentique-'+film+'-'+poseNum+'.jpg">download</a></p></body></html>');
+    w.document.close();
+  }catch(e){log('Export error','e');}
+}
+setMode('demo');updateCounter();
+</script>
+</body>
+</html>
